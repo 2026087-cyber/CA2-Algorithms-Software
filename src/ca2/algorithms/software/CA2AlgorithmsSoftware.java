@@ -146,7 +146,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         treeNode root;
     }
 
-    
+     
     
     public class CA2AlgorithmsSoftware {
         //Static so all methods in the class can access them
