@@ -124,15 +124,16 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //=======================
     //MENU OPTIONS
     //=======================
+    //Rnum required by the brief so the menu is structured and easy to extend.
     enum menuOption { SORT, SEARCH, ADD_RECORD, CREATE_BINARY_TREE, EXIT}
     
     //==================
     //TREE NODE
     //==================
     class treeNode{
-        Employee employee;
-        treeNode left;
-        treeNode right;
+        Employee employee;              //The employee stored at this node
+        treeNode left;                  //Left child (lower hierarchy level or same level, and alphabetically earlier name)
+        treeNode right;                 //Right child (higher hierarchy level or same level, and alphabetically later name)
         
         public treeNode(Employee employee){
             this.employee = employee;
@@ -147,7 +148,9 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     }
 
      
-    
+    //****************************
+    // MAIN PROGRAM
+    //****************************
     public class CA2AlgorithmsSoftware {
         //Static so all methods in the class can access them
         static Scanner myScan = new Scanner(System.in);    //The keyboard reader, reads what the user types
@@ -166,20 +169,21 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             showMenu();
             option = myScan.nextLine().trim();
             executeOption(option);
-        } while (!option.equals("5"));
+        } while (!option.equals("5"));      // LOOP EXITS WHEN USER TYPES "5"
         
     }
     
-    
-    //===========================================
+    //****************************
     //LOAD DATA - reads database_hospital.txt into employeeList
-    //===========================================
+    //****************************
     static void loadData(){
         File file = new File(database);  //Creates a File object named "file" that represents the database_hospital.txt file
         
-        if (!file.exists()){
+        if (!file.exists()){  //If the file does not exist, generate random data and save it
             System.out.println("File '"+ database + "' not found.");
             System.out.println("Generating random data...");
+            generateData();
+            saveData();
             return;
         }
                 
@@ -187,32 +191,137 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             Scanner reader = new Scanner(file);
             
             while (reader.hasNextLine()){
-                String line = reader.nextLine().trim();
-                if (line.isEmpty()){
+                String line = reader.nextLine().trim(); //Scanner reading line
+                if (line.isEmpty()){                //Skip blank lines
                     continue;
                 }
                         
                 String[] parts = line.split(", ");
-                if (parts.length == 4){
-                    String name = parts[0].trim();
-                    String employeeString = parts[1].trim();
-                    String roleString = parts[2].trim();
-                    String deptString = parts[3].trim();
+                if (parts.length == 4){                 //Format: name, type, manager, department
+                    String nameString       = parts[0].trim();
+                    String typeString       = parts[1].trim();
+                    String mgrString        = parts[2].trim();
+                    String deptString       = parts[3].trim();
                     
                     //Convert strings into the correct Manager / Department / Employee subclass
+                    Manager m    = createManager(mgrString);
+                    Department d = createDepartment(deptString);
+                    Employee e   = createEmployee(nameString, typeString, m, d);
                     
-//                    employeeList.add(new Employee(name, m, d));
+                    if (e != null) {
+                        employeeList.add(e);        //Only add if construction succeeded
+                    }
                 }
             }
             reader.close();
+            
             System.out.println("File '" + database + "' loaded successfully.");
             System.out.println("Total records: " + employeeList.size());
+            
         } catch (FileNotFoundException e){
-            System.out.println("File '" + database + "' not found.");
-            System.out.println("Starting with empty list.");
+            System.out.println("Error reading file.");
         }
     }
     
+    //***************************************
+    // FILE IS MISSING
+    // GENERATE RANDOM DATA
+    //***************************************
+    static void generateData(){
+        String[] nameGen = {
+    "Jessica Collins", "Harry Mitchell", "Emily Cooper", "Benjamin Reed", "Charlotte Evans",
+    "Daniel Stewart", "Oliver Bennett", "Lily Foster", "Ethan Bailey", "George Harris",
+    "Ava Bennett", "Sophie Turner", "Jack Richardson", "Isabella Parker", "James Walker", 
+    "Alexander Campbell", "Grace Morgan", "Lucas Wood", "Amelia Clarke", "Henry Kelly", 
+    "William Hughes", "Mia Phillips", "Thomas Edwards", "Olivia Morris", "Ella Price"
+        };
+        String[] typeGen = {"Receptionist", "Doctor", "Nurse"};
+        String[] managerGen = {"Hospital Director", "Department Manager", "Assistant Manager", "Team Leader", "None"};
+        String[] departmentGen = {"Emergency", "Surgery", "Ophthalmology", "Hospital Executive Management"};
+    
+    Random r = new Random();
+    for (int i=0; i < 25; i++){
+        String nameString = nameGen[r.nextInt(nameGen.length)];
+        String typeString = typeGen[r.nextInt(typeGen.length)];
+        String managerString  = managerGen[r.nextInt(managerGen.length)];
+        String deptString = departmentGen[r.nextInt(departmentGen.length)];
+        
+        employeeList.add(createEmployee(nameString, typeString, createManager(managerString), createDepartment(deptString)));
+    }
+        System.out.println("Generated " + employeeList.size() + " random records.");
+    }
+    
+    //***************************************
+    //FACTORY METHODS
+    //***************************************
+    static Manager createManager(String managerString){
+        if (managerString.equalsIgnoreCase("Hospital Directo")){
+            return new HospitalDirector();
+        } else if (managerString.equalsIgnoreCase("Department Manager")){
+            return new DepartmentManager();            
+        } else if (managerString.equalsIgnoreCase("Assistant Manager")){
+            return new AssistantManager();            
+        } else if (managerString.equalsIgnoreCase("Team Leader")){
+            return new TeamLeader();            
+        } else {
+            return new NoManager();
+        }
+    }
+    
+    static Department createDepartment(String deptString){
+        if (deptString.equalsIgnoreCase("Emergency")) {
+            return new Emergency();
+        } else if (deptString.equalsIgnoreCase("Surgery")) {
+            return new Surgery();
+        } else if (deptString.equalsIgnoreCase("Ophthalmology")){
+            return new Ophthalmology();
+        } else if (deptString.equalsIgnoreCase("Hospital Executive Management")){
+            return new HospitalExecutiveManagement();
+        } else {
+            return null;
+        }
+    }
+    
+    static Employee createEmployee(String nameString, String typeString, Manager m, Department d){
+        if (d == null){      //Cannot create data without department
+            return null;
+        }
+        if (typeString.equalsIgnoreCase("Doctor")) {
+            return new Doctor(nameString, m, d);
+        } else if (typeString.equalsIgnoreCase("Nurse")) {
+            return new Nurse(nameString, m, d);
+        } else if (typeString.equalsIgnoreCase("Receptionist")){
+            return new Receptionist(nameString, m, d);
+        } else {
+            return null;
+        }
+    }
+    
+
+    //***************************************
+    // SAVE DATA - writes employeeList back to database_hospital.txt
+    //***************************************
+    static void saveData(){
+        try{
+            PrintWriter writer = new PrintWriter(new FileWriter(database));
+        
+            for (int i = 0; i < employeeList.size(); i++){
+                Employee e = employeeList.get(i);
+                writer.println(
+                        e.name + ", "
+                        + e.getType() + ", " 
+                        + e.manager.role + "," 
+                        + e.department.name);
+            }
+            writer.close();
+        } catch (IOException e){
+            System.out.println("Error saving file: " + e.getMessage());
+        }
+    }
+    
+    //***************************************
+    // DISPLAYS MENU 
+    //***************************************
     private static void showMenu(){
         System.out.println("\n=== HOSPITAL MANAGMENT SYSTEM ===");
         System.out.println("===================================");
@@ -256,8 +365,10 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         }
     }
     
-    
-    //ALGORITHMS METHODS
+    //*********************
+    //VALIDATORS
+    //*********************
+
     
     //SORT
     static void sortName(){
