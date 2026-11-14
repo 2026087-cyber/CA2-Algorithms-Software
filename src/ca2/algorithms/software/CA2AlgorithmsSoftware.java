@@ -326,7 +326,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         System.out.println("\n=== HOSPITAL MANAGMENT SYSTEM ===");
         System.out.println("===================================");
         for (int i = 0; i < menuOption.values().length; i++){
-            System.out.println((i+1) + " - " + menuOption.values()[i]);
+            System.out.println((i+1) + " " + menuOption.values()[i]);
         }
         System.out.println("===================================");
         System.out.print("Select an option from 1 to 5: ");
@@ -368,15 +368,145 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //*********************
     //VALIDATORS
     //*********************
-
-    
-    //SORT
-    static void sortName(){
+    static String validName(String input){
+        input = input.trim();
+        if (input.isEmpty() || !input.contains(" ")) {
+            return null;
+        }
+        return input;
     }
-   
-    //SEARCH
-    static void searchName(){
+    
+    
+    //SORT - CONTROLLER
+    static void sortName(){
+        if (employeeList.isEmpty()){             //verify if the list is empty
+            System.out.println("No employee to sort.");
+            return;                             //back to menu
+        }
         
+        //Replace list with its sorted copy
+        employeeList = mergeSort(employeeList);        
+        
+        System.out.println("\n First 20 names sorted: ");
+        int limit = 20;
+        if (employeeList.size() < 20){
+            limit = employeeList.size();
+        }
+        //Print each name with its position (Sorted list)
+        for (int i = 0; i < limit; i++){
+            System.out.println((i + 1) + ". " + employeeList.get(i).name);
+        } 
+        System.out.println("Total: " + employeeList.size());
+    }
+    
+    //DIVIDE: split list in half and sort each half recursively
+    static List<Employee> mergeSort(List<Employee> list){   
+        if (list.size() <= 1){
+            return list;          //case: 0 or 1 element is already sorted.
+        }
+        
+        int mid = list.size() / 2;             //Find the middle index
+        List<Employee> left = new ArrayList<>();
+        List<Employee> right = new ArrayList<>();
+        
+        for (int i = 0; i < mid; i++){                  //First half
+            left.add(list.get(i));
+        }
+        for (int i = mid; i < list.size(); i++){        //Second half
+            right.add(list.get(i));
+        }
+        //Recursively sort each half
+        left = mergeSort(left);
+        right = mergeSort(right);
+        return merge(left, right);          //Merge the two sorted halves
+    }
+    
+    //MERGE two sorted halves into one sorted list (result)
+    static List<Employee> merge(List<Employee> left, List<Employee> right){
+        List<Employee> result = new ArrayList<>();
+        int i = 0;
+        int j = 0;
+        
+        //Compare names to ignore case
+        while (i < left.size() && j < right.size()){
+            if (left.get(i).name.compareToIgnoreCase(right.get(j).name) <= 0){
+                result.add(left.get(i)); 
+                i++;
+            } else {
+                result.add(right.get(j)); 
+                j++;
+            }
+        }
+        //Copy the remainder of 'left' when 'right' runs out first 
+        while (i < left.size()) {
+            result.add(left.get(i));
+            i++;
+        }
+        while (j < right.size()) {
+            result.add(right.get(j));
+            j++;
+        }
+        return result;
+    }
+    
+    //*********************
+    //SEARCH - recursive binary search
+    //*********************
+    static void searchName(){
+        if (employeeList.isEmpty()){
+            System.out.println("No employees to search.");
+            return;
+        }
+        
+        //BINARY SEARCH REQUIRES SORTED DATA
+        employeeList = mergeSort(employeeList);
+        
+        //Get a valid "name"
+        String target = "";
+        while (true) {
+            System.out.print("Enter name to search (First and last name): ");
+            String input = myScan.nextLine();
+            target = validName(input);
+            
+            if (target.isEmpty()) {
+                System.out.println("Input cannot be empty.");
+                System.out.println("Try again.");
+                continue;
+            } else {
+                break;
+            }
+        }
+        
+        int index = binarySearch(employeeList, 0, employeeList.size() - 1, target);
+        
+        if (index >= 0) {
+            Employee e = employeeList.get(index);
+            System.out.println("\n------ Record Found -------");
+            System.out.println("Name: "             + e.name);
+            System.out.println("Type: "             + e.getType());
+            System.out.println("Managar: "          + e.manager.role);
+            System.out.println("Hierarchy level: "  + e.getHierarchyLevel());
+            System.out.println("Department: "       + e.department.name);
+        } else {
+            System.out.println("No Record found for: " + target);
+        }
+    }
+    
+    static int binarySearch(List<Employee> list, String target, int low, int high){
+        if (low > high) {
+            return -1;
+        }
+        
+        int mid = low + (high - low) / 2;
+        int compare = list.get(mid).name.compareToIgnoreCase(target);
+        
+        if (compare == 0){                  //Found
+            return mid;
+        } else if (compare < 0) {               //Search right half
+            return binarySearch(list, target, mid + 1, high);
+        } else {                                //Search left half
+            return binarySearch(list, target, mid - 1, high);
+        }
     }
     
     //ADD RECORD
