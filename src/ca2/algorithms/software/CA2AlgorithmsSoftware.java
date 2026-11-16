@@ -141,7 +141,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     }
     
     //=========================
-    //BINARY SEARCH RECURSIVE
+    //BINARY SEARCH TREE RECURSIVE
     //=========================
     class employeeTree{
         treeNode root;
@@ -196,7 +196,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                     continue;
                 }
                         
-                String[] parts = line.split(", ");
+                String[] parts = line.split(",");   //"," includes with spaces or not  (x,y / x, y / x , y)
                 if (parts.length == 4){                 //Format: name, type, manager, department
                     String nameString       = parts[0].trim();
                     String typeString       = parts[1].trim();
@@ -310,7 +310,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 writer.println(
                         e.name + ", "
                         + e.getType() + ", " 
-                        + e.manager.role + "," 
+                        + e.manager.role + ", " 
                         + e.department.name);
             }
             writer.close();
@@ -368,9 +368,16 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //*********************
     //VALIDATORS
     //*********************
-    static String validName(String input){
-        input = input.trim();
-        if (input.isEmpty() || !input.contains(" ")) {
+    static String validSearchName(String input){      //Validator for BinarySearch
+        input = input.trim().replaceAll("\\s", " ");    //
+        if (input.isEmpty()) {
+            return null;
+        }
+        return input;
+    }
+    static String validName(String input){     //Validator for AddRecords
+        input = input.trim().replaceAll("\\s", " ");    //
+        if (!input.contains(" ")) {
             return null;
         }
         return input;
@@ -466,9 +473,9 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         while (true) {
             System.out.print("Enter name to search (First and last name): ");
             String input = myScan.nextLine();
-            target = validName(input);
+            target = validSearchName(input);
             
-            if (target.isEmpty()) {
+            if (target == null) {
                 System.out.println("Input cannot be empty.");
                 System.out.println("Try again.");
                 continue;
@@ -492,7 +499,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         }
     }
     
-    static int binarySearch(List<Employee> list, String target, int low, int high){
+    static int binarySearch(List<Employee> list, int low, int high, String target){
         if (low > high) {
             return -1;
         }
@@ -503,20 +510,143 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         if (compare == 0){                  //Found
             return mid;
         } else if (compare < 0) {               //Search right half
-            return binarySearch(list, target, mid + 1, high);
+            return binarySearch(list, mid + 1, high, target);
         } else {                                //Search left half
-            return binarySearch(list, target, mid - 1, high);
+            return binarySearch(list, low, mid - 1, target);
         }
     }
     
     //ADD RECORD
+    //1º SELECT EMPLOYEE "NAME" 
     static void addRecord(){
+        String name = "";
+        while (true) {
+            System.out.println("Enter employee Name (first and last name): ");
+            String input = myScan.nextLine();
+                
+            if (input.isBlank()) {
+                System.out.println("Name cannot be empty. Try again.");
+                continue;
+            }
+            
+            name = validName(input); 
+            if (name == null){
+                System.out.println("Please enter a correct name (First and Last name):");
+                System.out.println("e.g. 'John Wick'");
+                continue;
+            } else {
+                break;
+            }
+        }
+        //2º SELECT EMPLOYEE "TYPE"
+        String empType = "";
+        while (empType.isEmpty()) {
+            System.out.println("Enter Employee type:");
+            System.out.println("1. Doctor");
+            System.out.println("2. Nurse");
+            System.out.println("3. Receptionist");
+            System.out.print("Select a number (1-3): ");
         
+            String c = myScan.nextLine().trim();
+            
+            if (c.equals("1")) { 
+                empType = "Doctor";
+            } else if (c.equals("2")){
+                empType = "Nurse";
+            } else if (c.equals("3")) {
+                empType = "Receptionist";
+            } else {
+                System.out.println("Invalid choice.");
+            }
+        }
+    
+        //3º SELECT "MANAGER"
+        Manager manager = null;
+        while (manager == null) {
+            System.out.println("Enter Employee position:");
+            System.out.println("1. Hospital Director");
+            System.out.println("2. Department Manager");
+            System.out.println("3. Assistant Manager");
+            System.out.println("4. Team Leader");
+            System.out.println("5. None");
+            System.out.println("Select position (1-5): ");
+
+            String c = myScan.nextLine().trim();
+            
+            if (c.equals("1")) { 
+                manager = new HospitalDirector();
+            } else if (c.equals("2")){
+                manager = new DepartmentManager();
+            } else if (c.equals("3")) {
+                manager = new AssistantManager();
+            } else if (c.equals("4")) {
+                manager = new TeamLeader();
+            } else if (c.equals("5")) {
+                manager = new NoManager();
+            } else {
+                System.out.println("Invalid choice. Only number.");
+            }
+        }
+        
+        //4º SELECT "Department"
+        Department dept = null;
+        while (dept == null) {
+            System.out.println("Enter Department:");
+            System.out.println("1. Emergency");
+            System.out.println("2. Surgery");
+            System.out.println("3. Ophthalmology");
+            System.out.println("4. Hospital Executive Management");
+            System.out.println("Select Department (1-4): ");
+
+            String c = myScan.nextLine().trim();
+            
+            if (c.equals("1")) { 
+                dept = new Emergency();
+            } else if (c.equals("2")){
+                dept = new Surgery();
+            } else if (c.equals("3")) {
+                dept = new Ophthalmology();
+            } else if (c.equals("4")) {
+                dept = new HospitalExecutiveManagement();
+            } else {
+                System.out.println("Invalid choice. Only number.");
+            }
+        }
+        
+        //5º ADD NEW EMPLOYEE
+        Employee e = createEmployee(name, empType, manager, dept);
+        employeeList.add(e);
+        saveData();
+                
+        //Reset Next Create Binary Tree rebuilds with the new record
+        
+        System.out.println("\nEmployee added successfully.");
+        System.out.println("Name: " + name);
+        System.out.println("Type: " + empType);
+        System.out.println("Manager: " );
+        System.out.println("Hierarchy Level: ");
+        System.out.println("Department: ");
+        System.out.println("Total: " + employeeList.size());
     }
     
     //CREATE BINARY TREE
     static void createTree(){
+        if (employeeList.isEmpty()) {
+            System.out.println("No employee to build tree.");
+            return;
+        }
         
+        //
+        tree.root = null;
+        for (int i = 0; i < employeeList.size(); i++){
+            
+        }
+        
+        System.out.println("\n==== HOSPITAL EMPLOYEE HIERARCHY =====");
+        //tree.employeeTree();
+        
+        System.out.println("\nTree Height: ");
+        System.out.println("Total Nodes: ");
     }
     }
     
