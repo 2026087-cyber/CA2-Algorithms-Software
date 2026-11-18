@@ -33,7 +33,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         //Computes the hierarchy level from the manager's level.
         //Lower number = higher seniority.
         public int getHierarchyLevel(){
-            return manager.getLevel(); //*************
+            return manager.getLevel();
         }
     }
     
@@ -114,7 +114,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         public Surgery() { super("Surgery");}
     }
     class Ophthalmology extends Department{
-           public Ophthalmology(){ super("Ophtalmology");}
+           public Ophthalmology(){ super("Ophthalmology");}
     }
     class HospitalExecutiveManagement extends Department{
            public HospitalExecutiveManagement(){ super("Hospital Executive Management");}
@@ -126,7 +126,8 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //=======================
     //Rnum required by the brief so the menu is structured and easy to extend.
     enum menuOption { SORT, SEARCH, ADD_RECORD, CREATE_BINARY_TREE, EXIT}
-    
+
+
     //==================
     //TREE NODE
     //==================
@@ -139,12 +140,110 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             this.employee = employee;
         }
     }
-    
     //=========================
-    //BINARY SEARCH TREE RECURSIVE
+    //BINARY TREE RECURSIVE
     //=========================
     class employeeTree{
         treeNode root;
+        
+        //LEVEL-ORDER INSERTION
+        void insertBFS(Employee e){
+            treeNode node = new treeNode(e);
+            if (root == null){
+                root = node;
+                return;
+            }
+            Queue<treeNode> queue = new LinkedList<>();
+            queue.add(root);
+            
+            while (!queue.isEmpty()) {
+                treeNode current = queue.remove();
+                if (current.left == null){
+                    current.left = node;
+                    return;
+                } else {
+                    queue.add(current.left);
+                }
+                if (current.right == null) {
+                    current.right = node;
+                    return;
+                } else {
+                    queue.add(current.right);
+                }                    
+            }
+        }
+        
+        //-------------------------
+        //HEIGHT - number of levels in the tree 
+        //-------------------------
+        int getHeight() {
+            return heightEmployee(root);
+        }
+        //heightEmployee
+        int heightEmployee(treeNode node) {
+            if (node == null) {   //HEIGHT OF AN EMPTY TREE IS 0
+                return 0;
+            }
+            //RECURSIVE METHOD
+            int leftHeight = heightEmployee(node.left);
+            int rightHeight = heightEmployee(node.right);
+            
+            if (leftHeight > rightHeight){
+                return leftHeight + 1;
+            } else {
+                return rightHeight + 1;
+            }
+        }
+        
+        //NODE COUNT - total employee stored
+        int countNode(){
+            return countEmployee(root);
+        }
+        //countEmployee - Recursive method
+        int countEmployee(treeNode node) {
+            if (node == null){
+                return 0;
+            } else {
+                return 1 + countEmployee(node.left) + countEmployee(node.right);
+            }
+        }
+        //---------------------------------------
+        //LEVEL-ORDER TRAVERSAL
+        //PRINT ALL NODES LEVEL BY LEVEL USING A QUEUE (so we visit nodes in arrival order FIFO)
+        void printLevelOrder() {
+            if (root == null) {
+                System.out.println("Tree is empty.");
+                return;
+            }
+            
+            Queue<treeNode> queue = new LinkedList<>();
+            queue.add(root);
+            int level = 1;
+            
+            while (!queue.isEmpty()) {
+                int size = queue.size();
+                System.out.println("\n---- Level " + level + " ----");
+                
+                for (int i = 0; i < size; i++) {
+                    treeNode node = queue.remove();
+                    
+                    System.out.println(
+                            node.employee.name 
+                            + " | " + node.employee.getType() 
+                            + " | Manager: " + node.employee.manager.role
+                            + " | Hierarchy Level: " + node.employee.getHierarchyLevel()
+                            + " | Department: " + node.employee.department.name);
+                    
+                    if (node.left != null) {
+                        queue.add(node.left);
+                    }
+                    if (node.right != null) {
+                        queue.add(node.right);
+                    }
+                }
+                level++; 
+            }
+        }
     }
 
      
@@ -255,7 +354,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //FACTORY METHODS
     //***************************************
     static Manager createManager(String managerString){
-        if (managerString.equalsIgnoreCase("Hospital Directo")){
+        if (managerString.equalsIgnoreCase("Hospital Director")){
             return new HospitalDirector();
         } else if (managerString.equalsIgnoreCase("Department Manager")){
             return new DepartmentManager();            
@@ -356,7 +455,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 }
                 default -> {
                     System.out.println("Invalid input.");
-                    System.out.print("Please enter a number (1-5): ");
+                    System.out.print("Please enter a number from 1 to 5.");
                     break;
                 }       
             }   
@@ -369,14 +468,14 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //VALIDATORS
     //*********************
     static String validSearchName(String input){      //Validator for BinarySearch
-        input = input.trim().replaceAll("\\s", " ");    //
+        input = input.trim().replaceAll("\\s+", " ");    //
         if (input.isEmpty()) {
             return null;
         }
         return input;
     }
     static String validName(String input){     //Validator for AddRecords
-        input = input.trim().replaceAll("\\s", " ");    //
+        input = input.trim().replaceAll("\\s+", " ");    //
         if (!input.contains(" ")) {
             return null;
         }
@@ -387,7 +486,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //SORT - CONTROLLER
     static void sortName(){
         if (employeeList.isEmpty()){             //verify if the list is empty
-            System.out.println("No employee to sort.");
+            System.out.println("No employee records to sort.");
             return;                             //back to menu
         }
         
@@ -461,7 +560,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //*********************
     static void searchName(){
         if (employeeList.isEmpty()){
-            System.out.println("No employees to search.");
+            System.out.println("No employee records to search.");
             return;
         }
         
@@ -475,8 +574,8 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             String input = myScan.nextLine();
             target = validSearchName(input);
             
-            if (target == null) {
-                System.out.println("Input cannot be empty.");
+            if (target == null || !target.contains(" ")) {
+                System.out.println("Invalid input. Remember... First and Last name.");
                 System.out.println("Try again.");
                 continue;
             } else {
@@ -491,7 +590,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             System.out.println("\n------ Record Found -------");
             System.out.println("Name: "             + e.name);
             System.out.println("Type: "             + e.getType());
-            System.out.println("Managar: "          + e.manager.role);
+            System.out.println("Manager: "          + e.manager.role);
             System.out.println("Hierarchy level: "  + e.getHierarchyLevel());
             System.out.println("Department: "       + e.department.name);
         } else {
@@ -521,7 +620,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     static void addRecord(){
         String name = "";
         while (true) {
-            System.out.println("Enter employee Name (first and last name): ");
+            System.out.println("Enter employee full name (first and last name): ");
             String input = myScan.nextLine();
                 
             if (input.isBlank()) {
@@ -623,31 +722,96 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         System.out.println("\nEmployee added successfully.");
         System.out.println("Name: " + name);
         System.out.println("Type: " + empType);
-        System.out.println("Manager: " );
-        System.out.println("Hierarchy Level: ");
-        System.out.println("Department: ");
+        System.out.println("Manager: " + e.manager.role);
+        System.out.println("Hierarchy Level: " + e.getHierarchyLevel());
+        System.out.println("Department: " + e.department.name);
         System.out.println("Total: " + employeeList.size());
     }
     
     //CREATE BINARY TREE
     static void createTree(){
-        if (employeeList.isEmpty()) {
-            System.out.println("No employee to build tree.");
+        //1. Check if there are 20 employee records
+        if (employeeList.size() < 20) {
+            System.out.println("Error: At least 20 employee records are required.");
+            System.out.println("Current Records: " + employeeList.size());
             return;
         }
         
-        //
-        tree.root = null;
-        for (int i = 0; i < employeeList.size(); i++){
-            
+        //2. Order the list by hierarchy level and name before insert.
+        List<Employee> hierarchySorted = mergeSortByHierarchy(employeeList);
+        
+        //3. Build the tree with level-order insertion 
+        tree = new employeeTree();
+        
+        //Inserts employee one by one
+        for (int i = 0; i < hierarchySorted.size(); i++){
+            tree.insertBFS(hierarchySorted.get(i));
         }
         
+        //3. Display the tree  
+        //Divides employee by level; Display the tree height; Displays the total nodes.
         System.out.println("\n==== HOSPITAL EMPLOYEE HIERARCHY =====");
-        //tree.employeeTree();
+        tree.printLevelOrder();
         
-        System.out.println("\nTree Height: ");
-        System.out.println("Total Nodes: ");
-    }
+        System.out.println("\nTree Height: " + tree.getHeight());
+        System.out.println("Total Nodes: " + tree.countNode());
     }
     
-
+    //MERGE SORT BY (HIERARCHY LEVEL, NAME)
+        static List<Employee> mergeSortByHierarchy(List<Employee> list){
+            if (list.size() <= 1){
+                return list;
+            }
+            
+            int mid = list.size() / 2;
+            List<Employee> left = new ArrayList<>();
+            List<Employee> right = new ArrayList<>();
+        
+            for (int i = 0; i < mid; i++){
+                left.add(list.get(i));
+            }
+            for (int i = mid; i < list.size(); i++){
+                right.add(list.get(i));
+            }          
+            left = mergeSortByHierarchy(left);
+            right = mergeSortByHierarchy(right);
+            return mergeByHierarchy(left, right);
+        }
+        
+        static List<Employee> mergeByHierarchy(List<Employee> left, List<Employee> right){
+            List<Employee> result = new ArrayList<>();
+            int i = 0;
+            int j = 0;
+        
+        //
+        while (i < left.size() && j < right.size()){
+            Employee a = left.get(i);
+            Employee b = right.get(j);
+            if (a.getHierarchyLevel() < b.getHierarchyLevel()){
+                result.add(a); 
+                i++;
+            } else if (a.getHierarchyLevel() > b.getHierarchyLevel()) {
+                result.add(b); 
+                j++;
+            } else {
+                if (a.name.compareToIgnoreCase(b.name) <= 0) {
+                    result.add(a); 
+                    i++;
+                } else {
+                    result.add(b); 
+                    j++;
+                }
+            }
+        }
+        //Copy the remainder of 'left' when 'right' runs out first 
+        while (i < left.size()) {
+            result.add(left.get(i));
+            i++;
+        }
+        while (j < right.size()) {
+            result.add(right.get(j));
+            j++;
+        }
+        return result;
+        }
+    }
