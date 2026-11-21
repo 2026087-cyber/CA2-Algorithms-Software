@@ -63,7 +63,8 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         public Manager(String role){ 
             this.role=role;
         }
-        
+        //Assigns a numeric level to the manager's role (job position)
+        //'1' is the most senior (Director), 5 is the least (None)
         public int getLevel(){
             if (role.equalsIgnoreCase("Hospital Director")) {
                 return 1;
@@ -124,7 +125,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //=======================
     //MENU OPTIONS
     //=======================
-    //Rnum required by the brief so the menu is structured and easy to extend.
+    //Enum required by the brief so the menu is structured and easy to extend.
     enum menuOption { SORT, SEARCH, ADD_RECORD, CREATE_BINARY_TREE, EXIT}
 
 
@@ -144,30 +145,37 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //BINARY TREE RECURSIVE
     //=========================
     class employeeTree{
-        treeNode root;
+        treeNode root;              //The starting point of the tree
         
         //LEVEL-ORDER INSERTION
+        //Fills the tree level by level, from left to right
         void insertBFS(Employee e){
             treeNode node = new treeNode(e);
+            //if the tree is empty, the new node becomes the root
             if (root == null){
                 root = node;
                 return;
             }
+            //Queue is used to keep track of nodes level by level (FIFO)
             Queue<treeNode> queue = new LinkedList<>();
             queue.add(root);
             
             while (!queue.isEmpty()) {
                 treeNode current = queue.remove();
+                //Check the left child first
                 if (current.left == null){
                     current.left = node;
                     return;
                 } else {
+                    //If occupied, add to queue to check its children later
                     queue.add(current.left);
                 }
+                //Then check the right child
                 if (current.right == null) {
                     current.right = node;
                     return;
                 } else {
+                    //If occupide, add to queue
                     queue.add(current.right);
                 }                    
             }
@@ -179,15 +187,16 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         int getHeight() {
             return heightEmployee(root);
         }
-        //heightEmployee
+        //Recursive method to calculate the height
         int heightEmployee(treeNode node) {
             if (node == null) {   //HEIGHT OF AN EMPTY TREE IS 0
                 return 0;
             }
-            //RECURSIVE METHOD
+            //RECURSIVE METHOD: get the height of both sides
             int leftHeight = heightEmployee(node.left);
             int rightHeight = heightEmployee(node.right);
             
+            //Return the taller side + 1 
             if (leftHeight > rightHeight){
                 return leftHeight + 1;
             } else {
@@ -199,17 +208,18 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         int countNode(){
             return countEmployee(root);
         }
-        //countEmployee - Recursive method
+        //countEmployee - Recursive method to count all nodes
         int countEmployee(treeNode node) {
-            if (node == null){
+            if (node == null){   //if there is no node, count is 0
                 return 0;
             } else {
                 return 1 + countEmployee(node.left) + countEmployee(node.right);
+                //'1'(current node) + all nodes on the left + all nodes on the right
             }
         }
         //---------------------------------------
         //LEVEL-ORDER TRAVERSAL
-        //PRINT ALL NODES LEVEL BY LEVEL USING A QUEUE (so we visit nodes in arrival order FIFO)
+        //Prints all nodes level by level using a queue (so we visit nodes in arrival order FIFO)
         void printLevelOrder() {
             if (root == null) {
                 System.out.println("Tree is empty.");
@@ -221,7 +231,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             int level = 1;
             
             while (!queue.isEmpty()) {
-                int size = queue.size();
+                int size = queue.size(); //Get the number of nodes at the current level
                 System.out.println("\n---- Level " + level + " ----");
                 
                 for (int i = 0; i < size; i++) {
