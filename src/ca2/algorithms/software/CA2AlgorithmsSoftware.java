@@ -467,7 +467,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     //*********************
     //VALIDATORS
     //*********************
-    static String validSearchName(String input){      //Validator for BinarySearch
+static String validSearchName(String input){      //Validator for BinarySearch
         input = input.trim().replaceAll("\\s+", " ");    //
         if (input.isEmpty()) {
             return null;
@@ -740,10 +740,10 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         //2. Order the list by hierarchy level and name before insert.
         List<Employee> hierarchySorted = mergeSortByHierarchy(employeeList);
         
-        //3. Build the tree with level-order insertion 
+        //3. Build the tree object for insertion 
         tree = new employeeTree();
         
-        //Inserts employee one by one
+        //Inserts employee records one by one
         for (int i = 0; i < hierarchySorted.size(); i++){
             tree.insertBFS(hierarchySorted.get(i));
         }
@@ -758,30 +758,30 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     }
     
     //MERGE SORT BY (HIERARCHY LEVEL, NAME)
-        static List<Employee> mergeSortByHierarchy(List<Employee> list){
-            if (list.size() <= 1){
-                return list;
-            }
-            
-            int mid = list.size() / 2;
-            List<Employee> left = new ArrayList<>();
-            List<Employee> right = new ArrayList<>();
-        
-            for (int i = 0; i < mid; i++){
-                left.add(list.get(i));
-            }
-            for (int i = mid; i < list.size(); i++){
-                right.add(list.get(i));
-            }          
-            left = mergeSortByHierarchy(left);
-            right = mergeSortByHierarchy(right);
-            return mergeByHierarchy(left, right);
+    static List<Employee> mergeSortByHierarchy(List<Employee> list){
+        if (list.size() <= 1){
+            return list;
         }
+            
+        int mid = list.size() / 2;
+        List<Employee> left = new ArrayList<>();
+        List<Employee> right = new ArrayList<>();
         
-        static List<Employee> mergeByHierarchy(List<Employee> left, List<Employee> right){
-            List<Employee> result = new ArrayList<>();
-            int i = 0;
-            int j = 0;
+        for (int i = 0; i < mid; i++){
+            left.add(list.get(i));
+        }
+        for (int i = mid; i < list.size(); i++){
+            right.add(list.get(i));
+        }          
+        left = mergeSortByHierarchy(left);
+        right = mergeSortByHierarchy(right);
+        return mergeByHierarchy(left, right);
+    }
+        
+    static List<Employee> mergeByHierarchy(List<Employee> left, List<Employee> right){
+        List<Employee> result = new ArrayList<>();
+        int i = 0;
+        int j = 0;
         
         //
         while (i < left.size() && j < right.size()){
@@ -813,5 +813,5 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             j++;
         }
         return result;
-        }
+    }
     }
