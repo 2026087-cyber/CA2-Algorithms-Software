@@ -486,7 +486,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         }
         return input;
     }
-    //Validates the new name input. Ensures it has at least two words(AddRecords)
+    //Validates the new name input. Ensures it has at least two words
     static String validName(String input){     
         input = input.trim().replaceAll("\\s+", " ");
         if (!input.contains(" ")) {    //Must contain a space.
@@ -510,7 +510,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         System.out.println("\n First 20 names sorted: ");
         int limit = 20;
         if (employeeList.size() < 20){
-            limit = employeeList.size();
+            limit = employeeList.size(); //If less than 20, just show all
         }
         //Print each name with its position (Sorted list)
         for (int i = 0; i < limit; i++){
@@ -519,13 +519,13 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         System.out.println("Total: " + employeeList.size());
     }
     
-    //DIVIDE: split list in half and sort each half recursively
+    //DIVIDE: split list in half, and sort each half recursively (alphabetically)
     static List<Employee> mergeSort(List<Employee> list){   
         if (list.size() <= 1){
-            return list;          //case: 0 or 1 element is already sorted.
+            return list;          //'0' or '1' element is already sorted.
         }
         
-        int mid = list.size() / 2;             //Find the middle index
+        int mid = list.size() / 2;        //Find the middle index and split the list
         List<Employee> left = new ArrayList<>();
         List<Employee> right = new ArrayList<>();
         
@@ -538,16 +538,16 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         //Recursively sort each half
         left = mergeSort(left);
         right = mergeSort(right);
-        return merge(left, right);          //Merge the two sorted halves
+        return merge(left, right);     //Merge the two sorted halves
     }
     
     //MERGE two sorted halves into one sorted list (result)
     static List<Employee> merge(List<Employee> left, List<Employee> right){
         List<Employee> result = new ArrayList<>();
-        int i = 0;
-        int j = 0;
+        int i = 0; //Pointer for left list
+        int j = 0; //Pointer for right list
         
-        //Compare names to ignore case
+        //Compare elements and add the smaller one to the result
         while (i < left.size() && j < right.size()){
             if (left.get(i).name.compareToIgnoreCase(right.get(j).name) <= 0){
                 result.add(left.get(i)); 
@@ -557,7 +557,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 j++;
             }
         }
-        //Copy the remainder of 'left' when 'right' runs out first 
+        //If one list runs out, copy the remaining elements of the other list
         while (i < left.size()) {
             result.add(left.get(i));
             i++;
@@ -581,7 +581,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         //BINARY SEARCH REQUIRES SORTED DATA
         employeeList = mergeSort(employeeList);
         
-        //Get a valid "name"
+        //Loop until a valid "name" is entered
         String target = "";
         while (true) {
             System.out.print("Enter name to search (First and last name): ");
@@ -596,10 +596,10 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 break;
             }
         }
-        
+        //Call the recursive search method
         int index = binarySearch(employeeList, 0, employeeList.size() - 1, target);
         
-        if (index >= 0) {
+        if (index >= 0) {  //if index >= 0, the employee was found
             Employee e = employeeList.get(index);
             System.out.println("\n------ Record Found -------");
             System.out.println("Name: "             + e.name);
@@ -611,27 +611,27 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             System.out.println("No Record found for: " + target);
         }
     }
-    
+    //RECURSIVE BINARY SEARCH
     static int binarySearch(List<Employee> list, int low, int high, String target){
-        if (low > high) {
+        if (low > high) { //Target not found
             return -1;
         }
-        
+        //Find the middle point
         int mid = low + (high - low) / 2;
         int compare = list.get(mid).name.compareToIgnoreCase(target);
         
         if (compare == 0){                  //Found
             return mid;
-        } else if (compare < 0) {               //Search right half
+        } else if (compare < 0) {            //Search right half, because target is larger
             return binarySearch(list, mid + 1, high, target);
-        } else {                                //Search left half
+        } else {                                //Search left half, because target is smaller
             return binarySearch(list, low, mid - 1, target);
         }
     }
     
     //ADD RECORD
-    //1º SELECT EMPLOYEE "NAME" 
     static void addRecord(){
+        //1º Input and validate 'Name'
         String name = "";
         while (true) {
             System.out.println("Enter employee full name (first and last name): ");
@@ -651,7 +651,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 break;
             }
         }
-        //2º SELECT EMPLOYEE "TYPE"
+        //2º Input and validate Employee "Type"
         String empType = "";
         while (empType.isEmpty()) {
             System.out.println("Enter Employee type:");
@@ -673,7 +673,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             }
         }
     
-        //3º SELECT "MANAGER"
+        //3º Input and validate "Manager"
         Manager manager = null;
         while (manager == null) {
             System.out.println("Enter Employee position:");
@@ -701,7 +701,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             }
         }
         
-        //4º SELECT "Department"
+        //4º Input and validate "Department"
         Department dept = null;
         while (dept == null) {
             System.out.println("Enter Department:");
@@ -726,13 +726,12 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             }
         }
         
-        //5º ADD NEW EMPLOYEE
+        //5º Create the employee, add to list and save
         Employee e = createEmployee(name, empType, manager, dept);
         employeeList.add(e);
         saveData();
                 
-        //Reset Next Create Binary Tree rebuilds with the new record
-        
+        //Prinf confirmation to the user
         System.out.println("\nEmployee added successfully.");
         System.out.println("Name: " + name);
         System.out.println("Type: " + empType);
@@ -751,10 +750,10 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
             return;
         }
         
-        //2. Order the list by hierarchy level and name before insert.
+        //2. Pre-sort the list by hierarchy level (1 - 5) and then by name
         List<Employee> hierarchySorted = mergeSortByHierarchy(employeeList);
         
-        //3. Build the tree object for insertion 
+        //3. Build a new tree object for insertion 
         tree = new employeeTree();
         
         //Inserts employee records one by one
@@ -772,6 +771,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     }
     
     //MERGE SORT BY (HIERARCHY LEVEL, NAME)
+    //Similar to the alphabetical merge sort, but uses a custom comparison
     static List<Employee> mergeSortByHierarchy(List<Employee> list){
         if (list.size() <= 1){
             return list;
@@ -791,7 +791,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         right = mergeSortByHierarchy(right);
         return mergeByHierarchy(left, right);
     }
-        
+    //Merge two lists, prioritizing hierarchy level first, then alphabetical Name
     static List<Employee> mergeByHierarchy(List<Employee> left, List<Employee> right){
         List<Employee> result = new ArrayList<>();
         int i = 0;
@@ -801,13 +801,15 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         while (i < left.size() && j < right.size()){
             Employee a = left.get(i);
             Employee b = right.get(j);
+            //Compare by hierarchy level
             if (a.getHierarchyLevel() < b.getHierarchyLevel()){
                 result.add(a); 
                 i++;
             } else if (a.getHierarchyLevel() > b.getHierarchyLevel()) {
                 result.add(b); 
                 j++;
-            } else {
+            } else {  
+                //If level are equal, comapre by name alphabetically
                 if (a.name.compareToIgnoreCase(b.name) <= 0) {
                     result.add(a); 
                     i++;
@@ -817,7 +819,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 }
             }
         }
-        //Copy the remainder of 'left' when 'right' runs out first 
+        //Copy any remainding elements
         while (i < left.size()) {
             result.add(left.get(i));
             i++;
