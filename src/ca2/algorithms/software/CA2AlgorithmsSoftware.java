@@ -234,6 +234,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 int size = queue.size(); //Get the number of nodes at the current level
                 System.out.println("\n---- Level " + level + " ----");
                 
+                //Process all nodes at the current level
                 for (int i = 0; i < size; i++) {
                     treeNode node = queue.remove();
                     
@@ -244,6 +245,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                             + " | Hierarchy Level: " + node.employee.getHierarchyLevel()
                             + " | Department: " + node.employee.department.name);
                     
+                    //Add children to the queue for the next level
                     if (node.left != null) {
                         queue.add(node.left);
                     }
@@ -273,13 +275,12 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     public static void main(String[] args) {
         String option;
        
-        loadData(); 
-        do{
+        loadData(); //load data from file (or generate if missing) before showing the menu
+        do{ //Main loop keeps the program running until the user chooses Exit ('5')
             showMenu();
             option = myScan.nextLine().trim();
             executeOption(option);
-        } while (!option.equals("5"));      // LOOP EXITS WHEN USER TYPES "5"
-        
+        } while (!option.equals("5"));      // LOOP EXITS WHEN USER TYPES "5"   
     }
     
     //****************************
@@ -288,7 +289,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     static void loadData(){
         File file = new File(database);  //Creates a File object named "file" that represents the database_hospital.txt file
         
-        if (!file.exists()){  //If the file does not exist, generate random data and save it
+        if (!file.exists()){    //If the file does not exist, generate random data and save it 
             System.out.println("File '"+ database + "' not found.");
             System.out.println("Generating random data...");
             generateData();
@@ -304,7 +305,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                 if (line.isEmpty()){                //Skip blank lines
                     continue;
                 }
-                        
+                //Split the line by commas
                 String[] parts = line.split(",");   //"," includes with spaces or not  (x,y / x, y / x , y)
                 if (parts.length == 4){                 //Format: name, type, manager, department
                     String nameString       = parts[0].trim();
@@ -318,7 +319,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                     Employee e   = createEmployee(nameString, typeString, m, d);
                     
                     if (e != null) {
-                        employeeList.add(e);        //Only add if construction succeeded
+                        employeeList.add(e);  //Only add the employee if it was created successfully
                     }
                 }
             }
@@ -349,7 +350,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         String[] departmentGen = {"Emergency", "Surgery", "Ophthalmology", "Hospital Executive Management"};
     
     Random r = new Random();
-    for (int i=0; i < 25; i++){
+    for (int i=0; i < 25; i++){  //Loop 25 times to create 25 random records
         String nameString = nameGen[r.nextInt(nameGen.length)];
         String typeString = typeGen[r.nextInt(typeGen.length)];
         String managerString  = managerGen[r.nextInt(managerGen.length)];
@@ -361,7 +362,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     }
     
     //***************************************
-    //FACTORY METHODS
+    //FACTORY METHODS - Create objects based on String
     //***************************************
     static Manager createManager(String managerString){
         if (managerString.equalsIgnoreCase("Hospital Director")){
@@ -373,7 +374,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         } else if (managerString.equalsIgnoreCase("Team Leader")){
             return new TeamLeader();            
         } else {
-            return new NoManager();
+            return new NoManager();   //Default fallback
         }
     }
     
@@ -387,12 +388,12 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         } else if (deptString.equalsIgnoreCase("Hospital Executive Management")){
             return new HospitalExecutiveManagement();
         } else {
-            return null;
+            return null;   //Invalid department
         }
     }
     
     static Employee createEmployee(String nameString, String typeString, Manager m, Department d){
-        if (d == null){      //Cannot create data without department
+        if (d == null){      //Cannot create data without a valid department
             return null;
         }
         if (typeString.equalsIgnoreCase("Doctor")) {
@@ -402,10 +403,9 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         } else if (typeString.equalsIgnoreCase("Receptionist")){
             return new Receptionist(nameString, m, d);
         } else {
-            return null;
+            return null; //Invalid employee type
         }
     }
-    
 
     //***************************************
     // SAVE DATA - writes employeeList back to database_hospital.txt
@@ -416,6 +416,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         
             for (int i = 0; i < employeeList.size(); i++){
                 Employee e = employeeList.get(i);
+                //Write the employee data separated by commas
                 writer.println(
                         e.name + ", "
                         + e.getType() + ", " 
@@ -440,6 +441,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         System.out.println("===================================");
         System.out.print("Select an option from 1 to 5: ");
     }
+    //Redirects the user to the correct method based on their choice
     private static void executeOption(String option){
         try {
             switch (option){
@@ -476,24 +478,26 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
     
     //*********************
     //VALIDATORS
-    //*********************
-static String validSearchName(String input){      //Validator for BinarySearch
-        input = input.trim().replaceAll("\\s+", " ");    //
+    //Validates the search input. Trims spaces and checks if it's empty.
+    static String validSearchName(String input){ 
+        input = input.trim().replaceAll("\\s+", " ");  //Collapses multiple spaces into one
         if (input.isEmpty()) {
             return null;
         }
         return input;
     }
-    static String validName(String input){     //Validator for AddRecords
-        input = input.trim().replaceAll("\\s+", " ");    //
-        if (!input.contains(" ")) {
+    //Validates the new name input. Ensures it has at least two words(AddRecords)
+    static String validName(String input){     
+        input = input.trim().replaceAll("\\s+", " ");
+        if (!input.contains(" ")) {    //Must contain a space.
             return null;
         }
         return input;
     }
     
-    
+    //*********************
     //SORT - CONTROLLER
+    //*********************
     static void sortName(){
         if (employeeList.isEmpty()){             //verify if the list is empty
             System.out.println("No employee records to sort.");
