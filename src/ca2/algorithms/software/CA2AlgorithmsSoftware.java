@@ -756,12 +756,12 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         //3. Build a new tree object for insertion 
         tree = new employeeTree();
         
-        //Inserts employee records one by one
+        //4. Inserts employee records one by one
         for (int i = 0; i < hierarchySorted.size(); i++){
             tree.insertBFS(hierarchySorted.get(i));
         }
         
-        //3. Display the tree  
+        //5. Display the tree  
         //Divides employee by level; Display the tree height; Displays the total nodes.
         System.out.println("\n==== HOSPITAL EMPLOYEE HIERARCHY =====");
         tree.printLevelOrder();
