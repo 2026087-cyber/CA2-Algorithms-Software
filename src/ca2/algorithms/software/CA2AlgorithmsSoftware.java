@@ -175,7 +175,7 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
                     current.right = node;
                     return;
                 } else {
-                    //If occupide, add to queue
+                    //If occupied, add to queue
                     queue.add(current.right);
                 }                    
             }
@@ -620,11 +620,11 @@ import java.util.*;     //Calls Scanner, List, ArrayList, Random, Queue
         int mid = low + (high - low) / 2;
         int compare = list.get(mid).name.compareToIgnoreCase(target);
         
-        if (compare == 0){                  //Found
+        if (compare == 0){              //Found
             return mid;
-        } else if (compare < 0) {            //Search right half, because target is larger
+        } else if (compare < 0) {       //Search right half, because target is larger
             return binarySearch(list, mid + 1, high, target);
-        } else {                                //Search left half, because target is smaller
+        } else {                        //Search left half, because target is smaller
             return binarySearch(list, low, mid - 1, target);
         }
     }
